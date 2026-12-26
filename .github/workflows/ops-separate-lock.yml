@@ -1,0 +1,22 @@
+name: ops-separate-lock
+run-name: ops-separate-lock ${{ inputs.label }}
+on:
+  workflow_dispatch:
+    inputs:
+      label: { required: true, type: string }
+      seconds: { default: '20', type: string }
+permissions: {}
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    environment: guarded
+    concurrency:
+      group: ops-${{ inputs.label }}
+      cancel-in-progress: false
+    permissions: { actions: read }
+    steps:
+      - name: Look at the deploy slot after approval
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/concurrency_groups/slot-${{ inputs.label }}" || true
+      - run: sleep "$SECONDS_TO_RUN"
+        env: { SECONDS_TO_RUN: '${{ inputs.seconds }}' }

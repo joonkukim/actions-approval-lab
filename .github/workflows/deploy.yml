@@ -1,0 +1,17 @@
+name: deploy
+run-name: deploy ${{ inputs.label }}
+on:
+  workflow_dispatch:
+    inputs:
+      label: { required: true, type: string }
+      seconds: { default: '20', type: string }
+permissions: {}
+concurrency:
+  group: slot-${{ inputs.label }}
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep "$SECONDS_TO_RUN"
+        env: { SECONDS_TO_RUN: '${{ inputs.seconds }}' }

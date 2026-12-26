@@ -1,0 +1,21 @@
+name: ops-job-lock
+run-name: ops-job-lock ${{ inputs.label }}
+on:
+  workflow_dispatch:
+    inputs:
+      label: { required: true, type: string }
+      seconds: { default: '20', type: string }
+permissions: {}
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    environment: guarded
+    concurrency:
+      group: slot-${{ inputs.label }}
+      cancel-in-progress: false
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/claims.py
+      - run: sleep "$SECONDS_TO_RUN"
+        env: { SECONDS_TO_RUN: '${{ inputs.seconds }}' }

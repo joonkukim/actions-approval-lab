@@ -1,0 +1,11 @@
+name: reusable-callee
+on: { workflow_call: {} }
+permissions: {}
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    environment: open
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/claims.py

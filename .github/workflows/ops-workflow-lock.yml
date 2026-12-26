@@ -1,0 +1,18 @@
+name: ops-workflow-lock
+run-name: ops-workflow-lock ${{ inputs.label }}
+on:
+  workflow_dispatch:
+    inputs:
+      label: { required: true, type: string }
+      seconds: { default: '20', type: string }
+permissions: {}
+concurrency:
+  group: slot-${{ inputs.label }}
+  cancel-in-progress: false
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    environment: guarded
+    steps:
+      - run: sleep "$SECONDS_TO_RUN"
+        env: { SECONDS_TO_RUN: '${{ inputs.seconds }}' }
