@@ -1,0 +1,20 @@
+name: token-timeout
+
+on: workflow_dispatch
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.limit }}
+    strategy:
+      fail-fast: false
+      matrix:
+        limit: [30, 120, 290, 350]
+    name: limit-${{ matrix.limit }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/token_wait.py "limit-${{ matrix.limit }}" 0
