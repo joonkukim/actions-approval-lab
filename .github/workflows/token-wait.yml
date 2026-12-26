@@ -1,0 +1,41 @@
+name: token-wait
+
+on:
+  workflow_dispatch:
+    inputs:
+      periodic:
+        description: Minutes at which the first job asks for a token
+        default: "0,70,130,185"
+      idle:
+        description: Minutes at which the second job asks for a token
+        default: "185"
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: periodic
+            minutes: ${{ inputs.periodic }}
+          - name: idle
+            minutes: ${{ inputs.idle }}
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait and ask again
+        env:
+          NAME: ${{ matrix.name }}
+          MINUTES: ${{ matrix.minutes }}
+        run: python3 .github/scripts/token_wait.py "$NAME" "$MINUTES"
+      - name: Ask from a later step
+        if: always()
+        env:
+          NAME: ${{ matrix.name }}
+        run: python3 .github/scripts/token_wait.py "$NAME-later-step" 0
